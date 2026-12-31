@@ -16,11 +16,12 @@ Live's built-in Launchpad X script, so clip launching still works as normal.
 | Second from the bottom | Solo | Blue |
 | Bottom | Arm | Red |
 
-Solo and arm pads are bright when on and dim when off. Mute pads work the other
-way round, like Live's own track buttons: bright when the track is playing
-normally, and dim when it's muted. A dark pad means there's no track there, or the
-track can't be armed, such as a group. The columns are the first 8 tracks
-visible in Live, so tracks inside a folded group are skipped.
+Solo and arm pads show their full colour when on and a much lighter shade when
+off. Mute pads work the other way round, like Live's own track buttons: orange
+when the track is playing normally, and much lighter when it's muted. A dark pad
+means there's no track there, or the track can't be armed, such as a group. The
+columns are the first 8 tracks visible in Live, so tracks inside a folded group
+are skipped.
 
 Solo and arm follow Live's exclusive settings. With those on, soloing or arming a
 track turns it off for all the others. To allow several at once, turn off
@@ -66,7 +67,7 @@ Live isn't needed.
    side.
 
 To check it, press the first orange pad: track 1 should mute in Live and the pad
-should dim. Unmute the track in Live and the pad should turn bright.
+should turn much lighter. Unmute the track in Live and the pad should turn orange.
 
 ### Setting up again
 
