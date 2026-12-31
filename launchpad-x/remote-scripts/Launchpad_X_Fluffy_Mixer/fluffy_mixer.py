@@ -45,7 +45,8 @@ LED_OFF = 0
 # Track property: (first note in the row, colour when on, colour when off).
 # Colours are from the palette in Novation's Programmer's Reference Guide.
 ROWS = {
-    "mute": (31, 9, 11),  # third row from the bottom, orange
+    # Mute is dim when on, like Live's track button, which is orange when unmuted.
+    "mute": (31, 11, 9),  # third row from the bottom, orange
     "solo": (21, 45, 47),  # second row, blue
     "arm": (11, 5, 7),  # bottom row, red
 }
