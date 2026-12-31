@@ -2,6 +2,107 @@
 
 Scripts and small apps for MIDI controllers.
 
+## Launchpad X: Fluffy Mixer for Ableton Live
+
+Controls mute, solo and arm for the first 8 tracks in Ableton Live, and lights
+the pads to match. Changes made in Live show up on the Launchpad too.
+
+It's a MIDI Remote Script that runs in the Launchpad's Custom mode 4, alongside
+Live's built-in Launchpad X script, so clip launching still works as normal.
+
+| Row | Controls | Colour |
+|---|---|---|
+| Third from the bottom | Mute | Orange |
+| Second from the bottom | Solo | Blue |
+| Bottom | Arm | Red |
+
+Bright means on and dim means off. A dark pad means there's no track there, or
+the track can't be armed, such as a group. The columns are the first 8 tracks
+visible in Live, so tracks inside a folded group are skipped.
+
+Solo and arm follow Live's exclusive settings. With those on, soloing or arming a
+track turns it off for all the others. To allow several at once, turn off
+the **Exclusive** options for arm and solo in Live's settings.
+
+### Switching modes
+
+| To use | Press on the Launchpad |
+|---|---|
+| Fluffy Mixer | **Custom**, then the 4th button down on the right-hand side |
+| Clip launching | **Session** (only works while Live is running) |
+| Playing notes | **Note** |
+
+The Launchpad remembers the last Custom mode you used, so after the first time
+you only need to press **Custom**. Opening a Live Set switches the Launchpad back
+to Session mode. Switching modes doesn't change anything in Live.
+
+Pads above the bottom three rows aren't used by Fluffy Mixer. In Custom mode 4
+they still send notes, which can play an armed instrument.
+
+### Setup
+
+Tested with Live 12.4.17 Standard on macOS and Launchpad X firmware 0289. Max for
+Live isn't needed.
+
+1. Link the script into Live's User Library. This assumes the repo is in
+   `~/git-repos` and the User Library is in its default location:
+
+   ```bash
+   mkdir -p ~/Music/Ableton/User\ Library/Remote\ Scripts && ln -s ~/git-repos/midi-controller-scripts/launchpad-x/remote-scripts/Launchpad_X_Fluffy_Mixer ~/Music/Ableton/User\ Library/Remote\ Scripts/
+   ```
+
+2. Plug in the Launchpad X, then start Live, or restart it if it's open.
+3. In Live, go to **Settings → Link, Tempo & MIDI** and set two Control Surface
+   rows:
+
+   | Control Surface | Input | Output |
+   |---|---|---|
+   | Launchpad X | Launchpad X (LPX DAW Out) | Launchpad X (LPX DAW In) |
+   | Launchpad_X_Fluffy_Mixer | Launchpad X (LPX MIDI Out) | Launchpad X (LPX MIDI In) |
+
+4. On the Launchpad, press **Custom**, then the 4th button down on the right-hand
+   side.
+
+To check it, press the first orange pad: track 1 should mute in Live and the pad
+should turn bright. Unmute the track in Live and the pad should dim.
+
+### Setting up again
+
+- **After a Launchpad factory reset:** repeat step 4. The script uses the factory
+  version of Custom mode 4, so there's nothing to restore.
+- **If Custom mode 4 has been edited:** reload its factory template with
+  [Novation Components](https://components.novationmusic.com).
+- **After reinstalling Live:** repeat steps 2 and 3. Repeat step 1 as well if the
+  User Library was deleted.
+- **On a new Mac, or if this repo moves:** delete any old
+  `Launchpad_X_Fluffy_Mixer` link from `Remote Scripts`, then repeat all the
+  steps.
+
+### Changing the script
+
+Edit the files in `launchpad-x/remote-scripts/Launchpad_X_Fluffy_Mixer/`, then
+restart Live. Live loads whichever git branch is checked out.
+
+### Troubleshooting
+
+- **It isn't in the Control Surface menu:** check the link from step 1 and
+  restart Live.
+- **The pads stay dark:** check the ports in step 3, and that Custom mode 4 is
+  selected.
+- **Anything else:** look for `FluffyMixer` or `RemoteScriptError` in
+  `~/Library/Preferences/Ableton/Live <version>/Log.txt`.
+
+### Known limitations
+
+The pads can flicker briefly when you arm, unarm or select a track. Live's
+built-in Launchpad X script changes the Launchpad's Note mode layout when you move
+between a drum rack and another instrument, and the Launchpad blanks the pads when
+that happens. Fluffy Mixer can't prevent this, so it relights them as quickly as
+it can.
+
+Ableton doesn't officially document the Remote Script API, so a Live update could
+break the script.
+
 ## Launchpad X: patterns
 
 Animated patterns across the 8x8 grid, with speed and colour controls and an

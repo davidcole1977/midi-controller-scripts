@@ -50,3 +50,6 @@ logs/
 !.vscode/extensions.json
 !.vscode/settings.json
 *.swp
+
+# Python
+__pycache__/
