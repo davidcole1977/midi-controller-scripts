@@ -1,0 +1,52 @@
+# Novation reference PDFs (copyrighted, keep local only)
+/novation-docs/
+
+# Dependencies
+node_modules/
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/sdks
+!.yarn/versions
+
+# Build output
+dist/
+build/
+out/
+*.tsbuildinfo
+
+# Caches
+.cache/
+.parcel-cache/
+.vite/
+.eslintcache
+.stylelintcache
+.npm/
+
+# Test output
+coverage/
+.nyc_output/
+playwright-report/
+test-results/
+
+# Logs
+logs/
+*.log
+
+# Environment files and local secrets
+.env
+.env.*
+!.env.example
+*.local
+
+# macOS
+.DS_Store
+
+# Editors
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+*.swp
