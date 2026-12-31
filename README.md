@@ -4,8 +4,8 @@ Scripts and small apps for MIDI controllers.
 
 ## Launchpad X: Fluffy Mixer for Ableton Live
 
-Controls mute, solo and arm for the first 8 tracks in Ableton Live, and lights
-the pads to match. Changes made in Live show up on the Launchpad too.
+Controls mute, solo and arm for the 8 highlighted tracks in Ableton Live, and
+lights the pads to match. Changes made in Live show up on the Launchpad too.
 
 It's a MIDI Remote Script that runs in the Launchpad's Custom mode 4, alongside
 Live's built-in Launchpad X script, so clip launching still works as normal.
@@ -19,13 +19,19 @@ Live's built-in Launchpad X script, so clip launching still works as normal.
 Solo and arm pads show their full colour when on and a much lighter shade when
 off. Mute pads work the other way round, like Live's own track buttons: orange
 when the track is playing normally, and much lighter when it's muted. A dark pad
-means there's no track there, or the track can't be armed, such as a group. The
-columns are the first 8 tracks visible in Live, so tracks inside a folded group
-are skipped.
+means there's no track there, or the track can't be armed, such as a group. Tracks
+inside a folded group are skipped.
 
 Solo and arm follow Live's exclusive settings. With those on, soloing or arming a
 track turns it off for all the others. To allow several at once, turn off
 the **Exclusive** options for arm and solo in Live's settings.
+
+### Choosing the tracks
+
+The columns are the 8 tracks inside the coloured outline in Live's Session View.
+To move it, press **Session**, use the left and right arrow buttons above the grid,
+then press **Custom** to go back to Fluffy Mixer. The arrow buttons don't work while
+Fluffy Mixer is showing, because the Launchpad turns them off in Custom modes.
 
 ### Switching modes
 
@@ -66,7 +72,7 @@ Live isn't needed.
 4. On the Launchpad, press **Custom**, then the 4th button down on the right-hand
    side.
 
-To check it, press the first orange pad: track 1 should mute in Live and the pad
+To check it, press the first orange pad: the first highlighted track should mute in Live and the pad
 should turn much lighter. Unmute the track in Live and the pad should turn orange.
 
 ### Setting up again

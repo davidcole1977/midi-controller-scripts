@@ -1,7 +1,11 @@
-"""Mute, solo and arm for the first 8 tracks, on the Launchpad X.
+"""Mute, solo and arm for the 8 highlighted tracks, on the Launchpad X.
 
 Runs in the Launchpad's Custom mode 4 on the "LPX MIDI" port, alongside Live's
 built-in Launchpad X script, which uses the "LPX DAW" port.
+
+The tracks are the ones inside the coloured outline in Live's Session View, which
+belongs to the built-in script. The Launchpad's arrow buttons move it, but they
+only work in Session mode: they send nothing in Custom modes.
 
 The LEDs always follow Live: pressing a pad only changes the track, and the
 resulting change in Live is what updates the LED.
@@ -24,6 +28,7 @@ from _Framework.ControlSurface import ControlSurface
 from _Framework.InputControlElement import MIDI_NOTE_TYPE
 
 NUM_TRACKS = 8
+BUILT_IN_SCRIPT = "Launchpad_X"
 
 # Novation: "Selecting layouts". Sent without a layout, it asks for the current one.
 LAYOUT_COMMAND = (0xF0, 0x00, 0x20, 0x29, 0x02, 0x0C, 0x00)
@@ -74,9 +79,8 @@ class FluffyMixer(ControlSurface):
                 for name in ROWS
                 for column in range(NUM_TRACKS)
             ]
-        self.song().add_visible_tracks_listener(self._on_tracks_changed)
         self.song().view.add_selected_track_listener(self._start_relighting)
-        self._on_tracks_changed()
+        self._update_tracks()
         self._query_layout()
         self.log_message("Fluffy Mixer loaded")
 
@@ -84,7 +88,6 @@ class FluffyMixer(ControlSurface):
         self._relight_timer.stop()
         self._relight_timer = None
         self.song().view.remove_selected_track_listener(self._start_relighting)
-        self.song().remove_visible_tracks_listener(self._on_tracks_changed)
         self._remove_track_listeners()
         self._tracks = []
         self._update_all_leds()
@@ -103,6 +106,7 @@ class FluffyMixer(ControlSurface):
         """Receive the reply to the layout query."""
         if tuple(midi_bytes[:-2]) == LAYOUT_COMMAND:
             self._set_showing(midi_bytes[-2] == CUSTOM_MODE_4)
+            self._update_tracks()
             # Redraw every time, in case the Launchpad has blanked our colours.
             self._update_all_leds()
 
@@ -149,7 +153,7 @@ class FluffyMixer(ControlSurface):
         return False
 
     def _turn_off_others(self, name, chosen_track):
-        """Includes tracks beyond the first 8, as clicking in Live does."""
+        """Includes tracks outside the highlight, as clicking in Live does."""
         tracks = list(self.song().tracks)
         if name == "solo":
             tracks += self.song().return_tracks
@@ -157,10 +161,21 @@ class FluffyMixer(ControlSurface):
             if track != chosen_track and has_property(track, name) and getattr(track, name):
                 setattr(track, name, False)
 
-    def _on_tracks_changed(self):
-        """Follow the first 8 tracks as they are added, removed or reordered."""
+    def _highlighted_tracks(self):
+        for script in Live.Application.get_application().control_surfaces:
+            highlight = getattr(script, "_session_ring", None)
+            if type(script).__name__ == BUILT_IN_SCRIPT and highlight:
+                return list(highlight.controlled_tracks())
+        # The built-in script isn't running, or hasn't finished starting.
+        return list(self.song().visible_tracks)[:NUM_TRACKS]
+
+    def _update_tracks(self):
+        """Follow the highlight, and tracks being added, removed or reordered."""
+        tracks = self._highlighted_tracks()
+        if tracks == self._tracks:
+            return
         self._remove_track_listeners()
-        self._tracks = list(self.song().visible_tracks)[:NUM_TRACKS]
+        self._tracks = tracks
         for column, track in enumerate(self._tracks):
             for name in ROWS:
                 if has_property(track, name):
