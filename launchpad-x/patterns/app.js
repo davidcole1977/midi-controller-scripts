@@ -23,14 +23,18 @@ for (const [key, { name }] of Object.entries(PATTERNS)) {
   $("pattern").add(new Option(name, key));
 }
 
-function currentPalette() {
+function currentPalette(pattern) {
+  if (pattern.oneColour) {
+    const colour = hexToRgb7($("colour").value);
+    return () => colour;
+  }
   if ($("palette").value === "rainbow") return rainbow;
   return blend(hexToRgb7($("colourA").value), hexToRgb7($("colourB").value));
 }
 
 function draw() {
   const pattern = PATTERNS[$("pattern").value];
-  const palette = currentPalette();
+  const palette = currentPalette(pattern);
   const changed = [];
 
   for (const p of pads) {
@@ -94,14 +98,18 @@ function reset() {
 }
 
 function showPaletteControls() {
+  const oneColour = Boolean(PATTERNS[$("pattern").value].oneColour);
+  $("oneColour").hidden = !oneColour;
+  $("colours").hidden = oneColour;
   for (const label of document.querySelectorAll(".blend")) {
-    label.hidden = $("palette").value !== "blend";
+    label.hidden = oneColour || $("palette").value !== "blend";
   }
 }
 
 $("connect").addEventListener("click", connect);
 $("reset").addEventListener("click", reset);
 $("palette").addEventListener("change", showPaletteControls);
+$("pattern").addEventListener("change", showPaletteControls);
 $("play").addEventListener("click", () => {
   playing = !playing;
   $("play").textContent = playing ? "Pause" : "Play";

@@ -1,6 +1,7 @@
 // Each pattern maps a pad and a time to { phase, level }:
 //   phase  position in the colour cycle (any number, wraps every 1)
 //   level  brightness, 0 to 1
+// A pattern with oneColour set ignores phase and uses the single colour picker.
 // x and y run 0-7 from the bottom left. t is in cycles, already scaled by speed.
 // To add a pattern, add an entry here; the page picks it up by itself.
 
@@ -13,6 +14,12 @@ const scatter = (x, y) => {
   const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
   return n - Math.floor(n);
 };
+
+// The 8x8 "squid" invader, top row first, in its two marching poses.
+const INVADER = [
+  ["...##...", "..####..", ".######.", "##.##.##", "########", "..#..#..", ".#.##.#.", "#.#..#.#"],
+  ["...##...", "..####..", ".######.", "##.##.##", "########", ".#.##.#.", "#......#", ".#....#."],
+];
 
 export const PATTERNS = {
   wave: {
@@ -48,6 +55,14 @@ export const PATTERNS = {
       phase: scatter(y, x + 9) + t / 8,
       level: pulse(t * (0.5 + scatter(x + 5, y) / 2) + scatter(x, y)) ** 4,
     }),
+  },
+  invader: {
+    name: "Space Invader",
+    oneColour: true,
+    at: (x, y, t) => {
+      const pose = INVADER[Math.floor(t * 4) % INVADER.length];
+      return { phase: 0, level: pose[7 - y][x] === "#" ? 1 : 0 };
+    },
   },
 };
 
