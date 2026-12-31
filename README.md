@@ -63,8 +63,8 @@ The Launchpad remembers the last Custom mode you used, so after the first time
 you only need to press **Custom**. Opening a Live Set switches the Launchpad back
 to Session mode. Switching modes doesn't change anything in Live.
 
-The four rows in the middle aren't used by Fluffy Mixer. In Custom mode 4 they
-still send notes, which can play an armed instrument.
+The four rows in the middle aren't used by Fluffy Mixer. Pressing them in Custom
+mode 4 does nothing, and doesn't play armed instruments.
 
 ### Setup
 

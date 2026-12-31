@@ -63,6 +63,9 @@ FIRST_SET_NOTE = 81
 SET_SELECTED_COLOUR = 13  # yellow
 SET_AVAILABLE_COLOUR = 1  # grey
 
+# First note in each of the four middle rows, which we don't use.
+UNUSED_ROWS = (71, 61, 51, 41)
+
 
 def has_property(track, name):
     """Some tracks, such as groups, can't be armed."""
@@ -86,6 +89,10 @@ class FluffyMixer(ControlSurface):
                 for column in range(NUM_TRACKS)
             ] + [
                 self._create_button(FIRST_SET_NOTE + column, partial(self._on_set_pad, column))
+                for column in range(NUM_TRACKS)
+            ] + [
+                self._create_button(first_note + column, self._on_unused_pad)
+                for first_note in UNUSED_ROWS
                 for column in range(NUM_TRACKS)
             ]
         self.song().view.add_selected_track_listener(self._start_relighting)
@@ -163,6 +170,9 @@ class FluffyMixer(ControlSurface):
                 highlight.set_offsets(first_track, highlight.scene_offset)
             self._update_tracks()
             self._update_all_leds()
+
+    def _on_unused_pad(self, velocity):
+        """Do nothing. Without a listener, Live would play the note on armed tracks."""
 
     def _is_exclusive(self, name):
         """Follow Live's own settings for exclusive solo and arm."""
