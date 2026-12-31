@@ -3,8 +3,12 @@
 Each column of knobs is a track. The tracks are the ones inside the coloured outline
 in Live's Session View, which belongs to Live's built-in Launchpad X script.
 
-Live does the mapping itself, so the knobs follow its Takeover Mode setting.
+Live maps the sends and pan itself, so those knobs follow its Takeover Mode setting.
+It can't limit a mapping's range, so the script sets the levels, to stop at 0 dB. Those
+knobs always work like Live's Pick-Up mode.
 """
+
+from functools import partial
 
 import Live
 from _Framework.ControlSurface import ControlSurface
@@ -20,6 +24,10 @@ UPDATE_INTERVAL = 1  # ticks of about 100 ms
 # numbered down each column, so knobs 1 to 4 are the first track.
 KNOB_CHANNEL = 0  # 0 means channel 1
 FIRST_KNOB_CC = 0
+MAX_KNOB_VALUE = 127
+
+LEVEL_ROW = 3  # counting from 0
+MAX_LEVEL = 0.85  # 0 dB. Live's levels run from 0 to 1, which is +6 dB.
 
 
 def track_parameters(track):
@@ -34,22 +42,47 @@ class N32BFluffyMixer(ControlSurface):
     def __init__(self, c_instance):
         super().__init__(c_instance)
         self._parameters = [None] * (NUM_TRACKS * NUM_ROWS)
+        self._level_knob_positions = {}
         with self.component_guard():
             self._knobs = [
-                self._create_knob(FIRST_KNOB_CC + index)
+                self._create_knob(index)
                 for index in range(NUM_TRACKS * NUM_ROWS)
             ]
         self._update()
         self.log_message("N32B Fluffy Mixer loaded")
 
-    def _create_knob(self, cc):
-        knob = EncoderElement(MIDI_CC_TYPE, KNOB_CHANNEL, cc, Live.MidiMap.MapMode.absolute)
-        knob.add_value_listener(self._on_unused_knob)
+    def _create_knob(self, index):
+        knob = EncoderElement(
+            MIDI_CC_TYPE, KNOB_CHANNEL, FIRST_KNOB_CC + index, Live.MidiMap.MapMode.absolute
+        )
+        if self._is_level(index):
+            knob.add_value_listener(partial(self._on_level_knob, index))
+        else:
+            knob.add_value_listener(self._on_unused_knob)
         return knob
+
+    def _is_level(self, index):
+        return index % NUM_ROWS == LEVEL_ROW
 
     def _on_unused_knob(self, value):
         """Do nothing. Without a listener, Live would send the CC to armed tracks,
         where knob 2 would act as a mod wheel."""
+
+    def _on_level_knob(self, index, value):
+        """Set the level, but only once the knob reaches or passes the current one."""
+        position = value / MAX_KNOB_VALUE * MAX_LEVEL
+        previous = self._level_knob_positions.get(index, position)
+        self._level_knob_positions[index] = position
+
+        parameter = self._parameters[index]
+        # A track deleted in Live has a parameter that compares equal to None.
+        if parameter == None or not parameter.is_enabled:  # noqa: E711
+            return
+        # A level above 0 dB is out of reach, so it's picked up at the top of the knob.
+        current = min(parameter.value, MAX_LEVEL)
+        one_step = MAX_LEVEL / MAX_KNOB_VALUE
+        if min(previous, position) - one_step <= current <= max(previous, position) + one_step:
+            parameter.value = position
 
     def _update(self):
         """Follow the highlight, and tracks or sends being added, removed or reordered."""
@@ -57,8 +90,9 @@ class N32BFluffyMixer(ControlSurface):
         if parameters != self._parameters:
             self._parameters = parameters
             with self.component_guard():
-                for knob, parameter in zip(self._knobs, parameters):
-                    self._connect(knob, parameter)
+                for index, parameter in enumerate(parameters):
+                    if not self._is_level(index):
+                        self._connect(self._knobs[index], parameter)
         self.schedule_message(UPDATE_INTERVAL, self._update)
 
     def _connect(self, knob, parameter):

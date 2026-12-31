@@ -163,12 +163,15 @@ column of knobs is a track, laid out like Live's mixer:
 | Top | Send A |
 | Second | Send B |
 | Third | Pan |
-| Bottom | Level |
+| Bottom | Level, up to 0 dB |
 
 The tracks are the same 8 that [Fluffy Mixer on the
 Launchpad](#choosing-the-tracks) controls, so choosing a set of tracks there moves the
 knobs too. Without Live's built-in Launchpad X script, the knobs control the first 8
 tracks. Knobs with no track or send to control do nothing.
+
+You can still set a level above 0 dB in Live. To take it over from the N32B, turn its
+knob all the way up, which brings the level down to 0 dB.
 
 ### Setup
 
@@ -190,7 +193,8 @@ Tested with Live 12.4.17 Standard on macOS and N32B firmware 4.5.4.
 
 4. Set **Takeover Mode** to **Pick-Up**. The knobs can't move themselves to match
    Live, so with this setting a knob does nothing until it reaches the current value.
-   With **None**, the value jumps as soon as you touch the knob.
+   With **None**, the value jumps as soon as you touch the knob. The level knobs
+   always work like **Pick-Up**, whatever this is set to.
 5. Under **Input Ports** and **Output Ports**, turn off **Track**, **Sync** and
    **Remote** for the N32B. The script doesn't need them.
 
