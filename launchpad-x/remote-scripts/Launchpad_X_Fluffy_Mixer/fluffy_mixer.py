@@ -4,8 +4,9 @@ Runs in the Launchpad's Custom mode 4 on the "LPX MIDI" port, alongside Live's
 built-in Launchpad X script, which uses the "LPX DAW" port.
 
 The tracks are the ones inside the coloured outline in Live's Session View, which
-belongs to the built-in script. The Launchpad's arrow buttons move it, but they
-only work in Session mode: they send nothing in Custom modes.
+belongs to the built-in script. The top row of the grid moves it in sets of 8. The
+Launchpad's arrow buttons move it too, but only in Session mode: they send nothing
+in Custom modes.
 
 The LEDs always follow Live: pressing a pad only changes the track, and the
 resulting change in Live is what updates the LED.
@@ -57,6 +58,11 @@ ROWS = {
     "arm": (11, 5, 107),  # bottom row, red
 }
 
+# Top row of the grid: each pad highlights a set of 8 tracks.
+FIRST_SET_NOTE = 81
+SET_SELECTED_COLOUR = 13  # yellow
+SET_AVAILABLE_COLOUR = 1  # grey
+
 
 def has_property(track, name):
     """Some tracks, such as groups, can't be armed."""
@@ -75,8 +81,11 @@ class FluffyMixer(ControlSurface):
         )
         with self.component_guard():
             self._buttons = [
-                self._create_button(name, column)
-                for name in ROWS
+                self._create_button(first_note + column, partial(self._on_pad, name, column))
+                for name, (first_note, _, _) in ROWS.items()
+                for column in range(NUM_TRACKS)
+            ] + [
+                self._create_button(FIRST_SET_NOTE + column, partial(self._on_set_pad, column))
                 for column in range(NUM_TRACKS)
             ]
         self.song().view.add_selected_track_listener(self._start_relighting)
@@ -127,10 +136,9 @@ class FluffyMixer(ControlSurface):
         if self._relights_left <= 0:
             self._relight_timer.stop()
 
-    def _create_button(self, name, column):
-        note = ROWS[name][0] + column
+    def _create_button(self, note, listener):
         button = ButtonElement(True, MIDI_NOTE_TYPE, PAD_CHANNEL, note)
-        button.add_value_listener(partial(self._on_pad, name, column))
+        button.add_value_listener(listener)
         button.suppress_script_forwarding = True  # until Custom mode 4 is showing
         return button
 
@@ -143,6 +151,18 @@ class FluffyMixer(ControlSurface):
             setattr(track, name, turn_on)
             if turn_on and self._is_exclusive(name):
                 self._turn_off_others(name, track)
+
+    def _on_set_pad(self, column, velocity):
+        script = self._built_in_script()
+        if velocity == 0 or not script:
+            return
+        highlight = script._session_ring
+        first_track = column * NUM_TRACKS
+        if first_track < len(highlight.tracks_to_use()):
+            with script.component_guard():
+                highlight.set_offsets(first_track, highlight.scene_offset)
+            self._update_tracks()
+            self._update_all_leds()
 
     def _is_exclusive(self, name):
         """Follow Live's own settings for exclusive solo and arm."""
@@ -161,12 +181,17 @@ class FluffyMixer(ControlSurface):
             if track != chosen_track and has_property(track, name) and getattr(track, name):
                 setattr(track, name, False)
 
-    def _highlighted_tracks(self):
+    def _built_in_script(self):
+        """None if it isn't running, or hasn't finished starting."""
         for script in Live.Application.get_application().control_surfaces:
-            highlight = getattr(script, "_session_ring", None)
-            if type(script).__name__ == BUILT_IN_SCRIPT and highlight:
-                return list(highlight.controlled_tracks())
-        # The built-in script isn't running, or hasn't finished starting.
+            if type(script).__name__ == BUILT_IN_SCRIPT and getattr(script, "_session_ring", None):
+                return script
+        return None
+
+    def _highlighted_tracks(self):
+        script = self._built_in_script()
+        if script:
+            return list(script._session_ring.controlled_tracks())
         return list(self.song().visible_tracks)[:NUM_TRACKS]
 
     def _update_tracks(self):
@@ -200,14 +225,28 @@ class FluffyMixer(ControlSurface):
         for name in ROWS:
             for column in range(NUM_TRACKS):
                 self._update_led(name, column)
+        self._update_set_leds()
+
+    def _update_set_leds(self):
+        script = self._built_in_script()
+        highlight = script._session_ring if script else None
+        for column in range(NUM_TRACKS):
+            first_track = column * NUM_TRACKS
+            colour = LED_OFF
+            if highlight and first_track < len(highlight.tracks_to_use()):
+                is_selected = highlight.track_offset == first_track
+                colour = SET_SELECTED_COLOUR if is_selected else SET_AVAILABLE_COLOUR
+            self._send_led(FIRST_SET_NOTE + column, colour)
 
     def _update_led(self, name, column):
-        if not self._is_showing:
-            return
         first_note, on_colour, off_colour = ROWS[name]
         colour = LED_OFF
         if column < len(self._tracks):
             track = self._tracks[column]
             if has_property(track, name):
                 colour = on_colour if getattr(track, name) else off_colour
-        self._send_midi((LED_NOTE_ON, first_note + column, colour))
+        self._send_led(first_note + column, colour)
+
+    def _send_led(self, note, colour):
+        if self._is_showing:
+            self._send_midi((LED_NOTE_ON, note, colour))

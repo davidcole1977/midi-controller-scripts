@@ -15,6 +15,7 @@ Live's built-in Launchpad X script, so clip launching still works as normal.
 | Third from the bottom | Mute | Orange |
 | Second from the bottom | Solo | Blue |
 | Bottom | Arm | Red |
+| Top | Choose a set of 8 tracks | Yellow for the current set, grey for the others |
 
 Solo and arm pads show their full colour when on and a much lighter shade when
 off. Mute pads work the other way round, like Live's own track buttons: orange
@@ -29,9 +30,14 @@ the **Exclusive** options for arm and solo in Live's settings.
 ### Choosing the tracks
 
 The columns are the 8 tracks inside the coloured outline in Live's Session View.
-To move it, press **Session**, use the left and right arrow buttons above the grid,
-then press **Custom** to go back to Fluffy Mixer. The arrow buttons don't work while
-Fluffy Mixer is showing, because the Launchpad turns them off in Custom modes.
+Pads in the top row of the 8x8 grid move the outline: the first pad selects tracks
+1 to 8, the second selects 9 to 16, and so on up to 64. Dark pads have no tracks.
+
+To move the outline one track at a time, press **Session**, use the left and right
+arrow buttons above the grid, then press **Custom** to go back to Fluffy Mixer. If
+the outline doesn't start on a set of 8, none of the top row pads are yellow. The
+arrow buttons don't work while Fluffy Mixer is showing, because the Launchpad turns
+them off in Custom modes.
 
 ### Switching modes
 
@@ -45,8 +51,8 @@ The Launchpad remembers the last Custom mode you used, so after the first time
 you only need to press **Custom**. Opening a Live Set switches the Launchpad back
 to Session mode. Switching modes doesn't change anything in Live.
 
-Pads above the bottom three rows aren't used by Fluffy Mixer. In Custom mode 4
-they still send notes, which can play an armed instrument.
+The four rows in the middle aren't used by Fluffy Mixer. In Custom mode 4 they
+still send notes, which can play an armed instrument.
 
 ### Setup
 
