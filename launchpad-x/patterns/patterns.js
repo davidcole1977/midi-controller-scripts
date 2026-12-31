@@ -1,7 +1,10 @@
+import { textColumns } from "./font.js";
+
 // Each pattern maps a pad and a time to { phase, level }:
 //   phase  position in the colour cycle (any number, wraps every 1)
 //   level  brightness, 0 to 1
 // A pattern with oneColour set ignores phase and uses the single colour picker.
+// A pattern with hasText set also receives the typed phrase, as { text }.
 // x and y run 0-7 from the bottom left. t is in cycles, already scaled by speed.
 // To add a pattern, add an entry here; the page picks it up by itself.
 
@@ -20,6 +23,16 @@ const INVADER = [
   ["...##...", "..####..", ".######.", "##.##.##", "########", "..#..#..", ".#.##.#.", "#.#..#.#"],
   ["...##...", "..####..", ".######.", "##.##.##", "########", ".#.##.#.", "#......#", ".#....#."],
 ];
+
+// Blank columns before the phrase, so it scrolls fully off before it returns.
+const TEXT_GAP = Array(8).fill("");
+
+// Remembers the last phrase, so it is only drawn again when it changes.
+let phrase = { text: null, columns: [] };
+function phraseColumns(text) {
+  if (phrase.text !== text) phrase = { text, columns: [...TEXT_GAP, ...textColumns(text)] };
+  return phrase.columns;
+}
 
 export const PATTERNS = {
   wave: {
@@ -64,6 +77,15 @@ export const PATTERNS = {
       return { phase: 0, level: pose[7 - y][x] === "#" ? 1 : 0 };
     },
   },
+  text: {
+    name: "Scrolling text",
+    hasText: true,
+    at: (x, y, t, { text }) => {
+      const columns = phraseColumns(text);
+      const column = (x + Math.floor(t * 16)) % columns.length;
+      return { phase: column / 24, level: columns[column][7 - y] === "#" ? 1 : 0 };
+    },
+  },
 };
 
 /** Fully saturated rainbow colour, 0-127 per channel. */
@@ -84,7 +106,7 @@ export function blend(a, b) {
 }
 
 /** The colour of one pad as three whole numbers, 0-127. */
-export function padColour(pattern, palette, x, y, t) {
-  const { phase, level } = pattern.at(x, y, t);
+export function padColour(pattern, palette, x, y, t, options) {
+  const { phase, level } = pattern.at(x, y, t, options);
   return palette(phase).map((channel) => Math.round(channel * level));
 }

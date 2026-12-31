@@ -15,6 +15,7 @@
   .controls { display: grid; gap: 1rem; flex: 1 1 14rem; align-content: start; }
   label { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
   select, button { font: inherit; padding: .35rem .8rem; }
+  input[type=text] { font: inherit; padding: .35rem; min-width: 0; flex: 1; text-transform: uppercase; }
   input[type=color] { width: 5rem; height: 2.2rem; }
   .buttons { display: flex; flex-wrap: wrap; gap: .5rem; }
   [hidden] { display: none !important; }
@@ -32,6 +33,7 @@
     <div id="grid" role="img" aria-label="Preview of the Launchpad grid"></div>
     <div class="controls">
       <label>Pattern <select id="pattern"></select></label>
+      <label id="textField" hidden>Text <input type="text" id="text" value="HELLO WORLD" maxlength="200" autocomplete="off" spellcheck="false"></label>
       <label>Speed <input type="range" id="speed" min="0.05" max="1.5" step="0.05" value="0.4"></label>
       <label id="oneColour" hidden>Colour <input type="color" id="colour" value="#00ff00"></label>
       <label id="colours">Colours

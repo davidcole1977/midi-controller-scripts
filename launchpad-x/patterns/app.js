@@ -35,10 +35,11 @@ function currentPalette(pattern) {
 function draw() {
   const pattern = PATTERNS[$("pattern").value];
   const palette = currentPalette(pattern);
+  const options = { text: $("text").value };
   const changed = [];
 
   for (const p of pads) {
-    const rgb = padColour(pattern, palette, p.x, p.y, time);
+    const rgb = padColour(pattern, palette, p.x, p.y, time, options);
     const colour = rgb.map((channel) => channel * 2).join(" ");
     if (colour !== p.shown) {
       p.square.style.background = `rgb(${colour})`;
@@ -97,8 +98,10 @@ function reset() {
   disconnected("Launchpad is back in Live mode.");
 }
 
-function showPaletteControls() {
-  const oneColour = Boolean(PATTERNS[$("pattern").value].oneColour);
+function showControls() {
+  const pattern = PATTERNS[$("pattern").value];
+  const oneColour = Boolean(pattern.oneColour);
+  $("textField").hidden = !pattern.hasText;
   $("oneColour").hidden = !oneColour;
   $("colours").hidden = oneColour;
   for (const label of document.querySelectorAll(".blend")) {
@@ -108,13 +111,16 @@ function showPaletteControls() {
 
 $("connect").addEventListener("click", connect);
 $("reset").addEventListener("click", reset);
-$("palette").addEventListener("change", showPaletteControls);
-$("pattern").addEventListener("change", showPaletteControls);
+$("palette").addEventListener("change", showControls);
+$("pattern").addEventListener("change", () => {
+  time = 0; // Start from the beginning, so text scrolls in from the right.
+  showControls();
+});
 $("play").addEventListener("click", () => {
   playing = !playing;
   $("play").textContent = playing ? "Pause" : "Play";
 });
 window.addEventListener("pagehide", reset);
 
-showPaletteControls(); // Browsers can restore earlier form values on reload.
+showControls(); // Browsers can restore earlier form values on reload.
 new Worker("ticker.js").addEventListener("message", tick);

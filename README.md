@@ -18,5 +18,7 @@ Animated patterns across the 8x8 grid, with speed and colour controls and an
 on-screen preview. Follow the steps above, but open
 <http://localhost:8000/launchpad-x/patterns/>.
 
+Choose **Scrolling text** to type a phrase and scroll it across the grid.
+
 Patterns live in `launchpad-x/patterns/patterns.js`; add an entry there to make
 a new one.
