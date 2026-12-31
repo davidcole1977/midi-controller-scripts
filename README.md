@@ -1,10 +1,11 @@
 # midi-controller-scripts
 
-Scripts and small apps for MIDI controllers. So far, both are for the Novation
-Launchpad X:
+Scripts and small apps for MIDI controllers:
 
-- **Fluffy Mixer:** controls mute, solo and arm in Ableton Live from the Launchpad.
-- **Patterns:** a browser page that plays animated patterns on the Launchpad.
+- **Fluffy Mixer for the Novation Launchpad X:** controls mute, solo and arm in
+  Ableton Live.
+- **Fluffy Mixer for the SHIK N32B:** controls sends, pan and level in Ableton Live.
+- **Patterns for the Launchpad X:** a browser page that plays animated patterns.
 
 **Use this at your own risk.** It comes as is, with no guarantee that it works or is
 safe for your equipment, projects or performances. The author accepts no liability
@@ -151,6 +152,66 @@ it can.
 Ableton doesn't officially document the Remote Script API, and Fluffy Mixer uses
 internal parts of the built-in script to find and move the highlighted tracks. A Live
 update could break either.
+
+## SHIK N32B: Fluffy Mixer for Ableton Live
+
+Controls two sends, pan and level for the 8 highlighted tracks in Ableton Live. Each
+column of knobs is a track, laid out like Live's mixer:
+
+| Row | Controls |
+|---|---|
+| Top | Send A |
+| Second | Send B |
+| Third | Pan |
+| Bottom | Level |
+
+The tracks are the same 8 that [Fluffy Mixer on the
+Launchpad](#choosing-the-tracks) controls, so choosing a set of tracks there moves the
+knobs too. Without Live's built-in Launchpad X script, the knobs control the first 8
+tracks. Knobs with no track or send to control do nothing.
+
+### Setup
+
+Tested with Live 12.4.17 Standard on macOS and N32B firmware 4.5.4.
+
+1. Link the script into Live's User Library. This assumes the repo is in
+   `~/git-repos` and the User Library is in its default location:
+
+   ```bash
+   mkdir -p ~/Music/Ableton/User\ Library/Remote\ Scripts && ln -s ~/git-repos/midi-controller-scripts/n32b/remote-scripts/N32B_Fluffy_Mixer ~/Music/Ableton/User\ Library/Remote\ Scripts/
+   ```
+
+2. Plug in the N32B, then start Live, or restart it if it's open.
+3. In Live, go to **Settings → Link, Tempo & MIDI** and set a Control Surface row:
+
+   | Control Surface | Input | Output |
+   |---|---|---|
+   | N32B_Fluffy_Mixer | SHIK N32B V3 | None |
+
+4. Set **Takeover Mode** to **Pick-Up**. The knobs can't move themselves to match
+   Live, so with this setting a knob does nothing until it reaches the current value.
+   With **None**, the value jumps as soon as you touch the knob.
+5. Under **Input Ports** and **Output Ports**, turn off **Track**, **Sync** and
+   **Remote** for the N32B. The script doesn't need them.
+
+To check it, turn the bottom left knob through its full range: the first highlighted
+track's level should move.
+
+### Troubleshooting
+
+- **The knobs do nothing:** with **Pick-Up**, turn the knob through its full range
+  first. Then check that the N32B is on channel 1: hold its upper button for 2
+  seconds, then use the two buttons to choose the channel.
+- **The wrong things move:** the script needs the N32B's factory settings, where
+  knobs 1 to 32 send CC 0 to 31. Check them in [SHIK's
+  editor](https://editor.shik.tech), and look for old MIDI mappings in the Live Set.
+- **Pan does nothing on one track:** the script doesn't support Live's Split Stereo
+  pan mode.
+- **Anything else:** look for `N32B` or `RemoteScriptError` in
+  `~/Library/Preferences/Ableton/Live <version>/Log.txt`.
+
+To uninstall it, set its Control Surface row to **None** and delete the
+`N32B_Fluffy_Mixer` link from `Remote Scripts`.
 
 ## Launchpad X: patterns
 
