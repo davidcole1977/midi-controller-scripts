@@ -69,6 +69,8 @@ UNUSED_ROWS = (71, 61, 51, 41)
 
 def has_property(track, name):
     """Some tracks, such as groups, can't be armed."""
+    if track == None:  # noqa: E711
+        return False  # A track deleted in Live compares equal to None.
     return name != "arm" or track.can_be_armed
 
 
