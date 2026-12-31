@@ -11,3 +11,12 @@ Lights one pad on a Novation Launchpad X in any colour, from the browser.
 3. In Chrome, open <http://localhost:8000/launchpad-x/single-pad/>.
 4. Click **Connect** and allow MIDI access, then choose a pad and colour.
 5. Click **Reset Launchpad** when finished to return it to Live mode.
+
+## Launchpad X: patterns
+
+Animated patterns across the 8x8 grid, with speed and colour controls and an
+on-screen preview. Follow the steps above, but open
+<http://localhost:8000/launchpad-x/patterns/>.
+
+Patterns live in `launchpad-x/patterns/patterns.js`; add an entry there to make
+a new one.
