@@ -1,5 +1,6 @@
-# Novation reference PDFs (copyrighted, keep local only)
+# Novation and SHIK reference PDFs (copyrighted, keep local only)
 /novation-docs/
+/shik-docs/
 
 # Dependencies
 node_modules/
