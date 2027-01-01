@@ -6,6 +6,8 @@ Scripts and small apps for MIDI controllers:
   Ableton Live.
 - **Fluffy Mixer for the SHIK N32B:** controls sends, pan and level in Ableton Live.
 - **Patterns for the Launchpad X:** a browser page that plays animated patterns.
+- **Audio visualizer for the Launchpad X:** a browser page that shows sound as
+  eight moving bars.
 
 **Use this at your own risk.** It comes as is, with no guarantee that it works or is
 safe for your equipment, projects or performances. The author accepts no liability
@@ -232,6 +234,31 @@ Choose **Scrolling text** to type a phrase and scroll it across the grid.
 
 Patterns live in `launchpad-x/web-apps/patterns/patterns.js`; add an entry there to
 make a new one.
+
+## Launchpad X: audio visualizer
+
+Eight bars, from low frequencies on the left to high on the right. Each one grows and
+changes from blue to red as its part of the sound gets louder. The bars show on-screen,
+and on the Launchpad's 8x8 grid if you connect it.
+
+1. From the repo root, run `python3 -m http.server 8000 --bind 127.0.0.1`.
+2. In Chrome, open <http://localhost:8000/launchpad-x/web-apps/visualizer/>.
+3. Choose what to listen to:
+   - **Audio file** plays a file from your computer.
+   - **Computer audio** listens to a browser tab or the whole computer. Chrome asks you
+     to share a tab or screen: turn on audio sharing there. The picture isn't used.
+   - **Microphone or input** listens to Chrome's chosen audio input.
+4. Adjust **Sensitivity** if the bars are too low or stay at the top.
+5. To use the Launchpad, close your DAW, plug the Launchpad in, click **Connect** and
+   allow MIDI access. Click **Reset Launchpad** when finished to return it to Live mode.
+
+It uses the Launchpad's Programmer mode, so it doesn't need or change any Custom modes.
+Using it while Live is open hasn't been tested.
+
+The sound is only analysed in the browser. It isn't recorded or sent anywhere.
+
+The frequency range, and how quickly the bars rise and fall, are set at the top of
+`launchpad-x/web-apps/visualizer/bands.js`.
 
 ## Licence
 

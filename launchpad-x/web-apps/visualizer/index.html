@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Launchpad X: audio visualizer</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { color-scheme: dark; }
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 46rem; margin: 2rem auto; padding: 0 1rem; background: #141414; color: #eee; }
+  h1 { font-size: 1.4rem; }
+  h2 { font-size: 1.1rem; margin: 1.5rem 0 .5rem; }
+  button { font: inherit; padding: .35rem .8rem; }
+  .buttons { display: flex; flex-wrap: wrap; gap: .5rem; }
+  #bars { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; margin: 1rem 0; padding: 12px; background: #000; border-radius: 12px; }
+  .track { display: flex; align-items: flex-end; height: min(24rem, 50vh); }
+  .bar { width: 100%; height: 100%; border-radius: 4px; transform-origin: bottom; transform: scaleY(0); }
+  .label { padding-top: .4rem; font-size: .8rem; text-align: center; color: #aaa; }
+  label { display: flex; align-items: center; gap: 1rem; }
+  audio { width: 100%; margin-bottom: 1rem; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+  <h1>Launchpad X: audio visualizer</h1>
+  <div class="buttons">
+    <button id="openFile">Audio file</button>
+    <button id="computer">Computer audio</button>
+    <button id="input">Microphone or input</button>
+    <button id="stop" disabled>Stop</button>
+  </div>
+  <p id="status" role="status">Choose what to listen to.</p>
+
+  <div id="bars" role="img" aria-label="Eight bars showing audio strength from low to high frequencies"></div>
+
+  <input type="file" id="file" accept="audio/*" hidden>
+  <audio id="player" controls loop hidden></audio>
+  <label>Sensitivity <input type="range" id="sensitivity" min="-20" max="20" step="1" value="-6"></label>
+
+  <h2>Launchpad</h2>
+  <div class="buttons">
+    <button id="connect">Connect</button>
+    <button id="reset" disabled>Reset Launchpad</button>
+  </div>
+  <p id="launchpadStatus" role="status">Not connected. The bars work without a Launchpad.</p>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
