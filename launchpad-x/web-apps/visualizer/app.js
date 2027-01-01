@@ -1,6 +1,8 @@
 import { LIVE_MODE, PROGRAMMER_MODE, findLaunchpad } from "../launchpad.js";
-import { BAND_CENTRES, bandLevels, smooth } from "./bands.js";
-import { PadGrid, levelColour } from "./pads.js";
+import { BAND_CENTRES, bandLevels } from "./bands.js";
+import { Listener } from "./listener.js";
+import { PadGrid } from "./pads.js";
+import { SIZE, VISUALIZATIONS, levelColour } from "./visualizations.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -13,6 +15,10 @@ let spectrum = null;
 let stream = null;
 let streamNode = null;
 let fileUrl = null;
+
+const listener = new Listener();
+let draw = null; // The chosen visualization.
+let frame = new Array(SIZE * SIZE).fill([0, 0, 0]);
 let lastUpdate = performance.now();
 
 let grid = null; // Set while the Launchpad is connected.
@@ -28,28 +34,54 @@ const bars = BAND_CENTRES.map((hz) => {
   const label = column.appendChild(document.createElement("div"));
   label.className = "label";
   label.textContent = formatHz(hz);
-  return { element, level: 0 };
+  return element;
 });
 
-// Move the bars on by however long it has been since the last update.
+// The preview squares, in the same order as a frame: from the bottom left.
+const squares = [];
+for (let y = SIZE - 1; y >= 0; y--) {
+  for (let x = 0; x < SIZE; x++) {
+    squares[y * SIZE + x] = $("grid").appendChild(document.createElement("div"));
+  }
+}
+
+for (const [key, { name }] of Object.entries(VISUALIZATIONS)) {
+  $("visualization").add(new Option(name, key));
+}
+
+const cssColour = (colour) => `rgb(${colour.map((channel) => Math.round(channel * 255)).join(" ")})`;
+
+function chooseVisualization() {
+  const key = $("visualization").value;
+  draw = VISUALIZATIONS[key].create();
+  // The bars have a smoother version of their own on screen.
+  $("bars").hidden = key !== "bars";
+  $("grid").hidden = key === "bars";
+}
+
+// Move everything on by however long it has been since the last update.
 function update() {
   const now = performance.now();
-  const seconds = (now - lastUpdate) / 1000;
+  // Cap the step so nothing jumps after the page has been paused.
+  const seconds = Math.min((now - lastUpdate) / 1000, 0.1);
   lastUpdate = now;
   if (!analyser) return;
   analyser.getFloatFrequencyData(spectrum);
   const targets = bandLevels(spectrum, context.sampleRate, Number($("sensitivity").value));
-  bars.forEach((bar, i) => {
-    bar.level = smooth(bar.level, targets[i], seconds);
-  });
+  frame = draw(listener.update(targets, seconds), seconds);
 }
 
 function drawScreen() {
   update();
-  for (const { element, level } of bars) {
-    const colour = levelColour(level).map((channel) => Math.round(channel * 255));
-    element.style.transform = `scaleY(${level})`;
-    element.style.background = `rgb(${colour.join(" ")})`;
+  if ($("grid").hidden) {
+    bars.forEach((bar, i) => {
+      bar.style.transform = `scaleY(${listener.levels[i]})`;
+      bar.style.background = cssColour(levelColour(listener.levels[i]));
+    });
+  } else {
+    squares.forEach((square, i) => {
+      square.style.background = cssColour(frame[i]);
+    });
   }
   requestAnimationFrame(drawScreen);
 }
@@ -58,7 +90,7 @@ function drawScreen() {
 function drawLaunchpad() {
   if (!grid) return;
   update();
-  grid.show(bars.map((bar) => bar.level));
+  grid.show(frame);
 }
 
 async function startAudio() {
@@ -165,6 +197,7 @@ function reset() {
 // Chrome's voice call processing would distort music.
 const RAW_AUDIO = { echoCancellation: false, noiseSuppression: false, autoGainControl: false };
 
+$("visualization").addEventListener("change", chooseVisualization);
 $("openFile").addEventListener("click", () => $("file").click());
 $("file").addEventListener("change", () => {
   const [file] = $("file").files;
@@ -182,5 +215,6 @@ $("connect").addEventListener("click", connect);
 $("reset").addEventListener("click", reset);
 window.addEventListener("pagehide", reset);
 
+chooseVisualization(); // Browsers can restore the earlier choice on reload.
 requestAnimationFrame(drawScreen);
 new Worker("../patterns/ticker.js").addEventListener("message", drawLaunchpad);

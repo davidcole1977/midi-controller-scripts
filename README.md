@@ -2,12 +2,14 @@
 
 Scripts and small apps for MIDI controllers:
 
-- **Fluffy Mixer for the Novation Launchpad X:** controls mute, solo and arm in
-  Ableton Live.
-- **Fluffy Mixer for the SHIK N32B:** controls sends, pan and level in Ableton Live.
-- **Patterns for the Launchpad X:** a browser page that plays animated patterns.
-- **Audio visualizer for the Launchpad X:** a browser page that shows sound as
-  eight moving bars.
+- **[Fluffy Mixer for the Novation Launchpad X](#launchpad-x-fluffy-mixer-for-ableton-live):**
+  controls mute, solo and arm in Ableton Live.
+- **[Fluffy Mixer for the SHIK N32B](#shik-n32b-fluffy-mixer-for-ableton-live):**
+  controls sends, pan and level in Ableton Live.
+- **[Patterns for the Launchpad X](#launchpad-x-patterns-prototype):** a browser
+  prototype that plays animated patterns.
+- **[Audio visualizer for the Launchpad X](#launchpad-x-audio-visualizer-prototype):** a
+  browser prototype with seven visualizations that react to sound.
 
 **Use this at your own risk.** It comes as is, with no guarantee that it works or is
 safe for your equipment, projects or performances. The author accepts no liability
@@ -219,7 +221,7 @@ track's level should move.
 To uninstall it, set its Control Surface row to **None** and delete the
 `N32B_Fluffy_Mixer` link from `Remote Scripts`.
 
-## Launchpad X: patterns
+## Launchpad X: patterns (prototype)
 
 Animated patterns across the 8x8 grid, with speed and colour controls and an
 on-screen preview.
@@ -235,11 +237,20 @@ Choose **Scrolling text** to type a phrase and scroll it across the grid.
 Patterns live in `launchpad-x/web-apps/patterns/patterns.js`; add an entry there to
 make a new one.
 
-## Launchpad X: audio visualizer
+## Launchpad X: audio visualizer (prototype)
 
-Eight bars, from low frequencies on the left to high on the right. Each one grows and
-changes from blue to red as its part of the sound gets louder. The bars show on-screen,
-and on the Launchpad's 8x8 grid if you connect it.
+Seven visualizations that react to sound, on-screen and on the Launchpad's 8x8 grid if you
+connect it. Low frequencies are bass, and high frequencies are treble.
+
+| Visualization | What it shows |
+|---|---|
+| Bars | Eight frequency bands, bass on the left. Each turns from blue to red as it gets louder |
+| Ripples | Each beat sends out a ring: bass from the bottom, treble from the top |
+| Waterfall | The same bands as Bars, with the last second or so of sound moving upwards |
+| Fire | Bass feeds the flames, and treble hits throw off sparks |
+| Breathing glow | A soft blob that swells with the volume, red for bass to pale blue for treble |
+| Starfield | Random stars, coloured by pitch. Louder sounds light more of them |
+| Game of Life | Each beat drops new cells into Conway's Game of Life |
 
 1. From the repo root, run `python3 -m http.server 8000 --bind 127.0.0.1`.
 2. In Chrome, open <http://localhost:8000/launchpad-x/web-apps/visualizer/>.
@@ -248,8 +259,9 @@ and on the Launchpad's 8x8 grid if you connect it.
    - **Computer audio** listens to a browser tab or the whole computer. Chrome asks you
      to share a tab or screen: turn on audio sharing there. The picture isn't used.
    - **Microphone or input** listens to Chrome's chosen audio input.
-4. Adjust **Sensitivity** if the bars are too low or stay at the top.
-5. To use the Launchpad, close your DAW, plug the Launchpad in, click **Connect** and
+4. Choose a **Visualization**. You can switch while the sound is playing.
+5. Adjust **Sensitivity** if it reacts too little, or is always at full strength.
+6. To use the Launchpad, close your DAW, plug the Launchpad in, click **Connect** and
    allow MIDI access. Click **Reset Launchpad** when finished to return it to Live mode.
 
 It uses the Launchpad's Programmer mode, so it doesn't need or change any Custom modes.
@@ -257,8 +269,11 @@ Using it while Live is open hasn't been tested.
 
 The sound is only analysed in the browser. It isn't recorded or sent anywhere.
 
-The frequency range, and how quickly the bars rise and fall, are set at the top of
-`launchpad-x/web-apps/visualizer/bands.js`.
+To change things, look in `launchpad-x/web-apps/visualizer/`:
+
+- `visualizations.js` has the visualizations. Add an entry there to make a new one.
+- `bands.js` sets the frequency range, and how quickly levels rise and fall.
+- `listener.js` sets how big a jump in the sound counts as a beat.
 
 ## Licence
 
